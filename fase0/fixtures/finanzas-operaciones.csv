@@ -1,0 +1,4 @@
+Nº operación;Cedente;CIF cedente;Deudor;CIF deudor;Nº pagaré;Importe;Vencimiento;IBAN;Contacto;Email;Observaciones
+"OP-2024-0001";"Transportes Hermanos Ibáñez, S.L.";"B12345674";"Distribuciones Levante Fruit, S.A.";"A03123456";"PG-7781234";"12500.5";2025-01-15;"ES91 2100 0418 4502 0005 1332";"Rosa Jiménez Prats";"rosa@ibaneztransportes.es";"Llamar a Rosa Jiménez antes del vencimiento; el deudor suele pagar tarde."
+"OP-2024-0002";"Reformas Altamira SLU";"B87654321";"Hotel Costa Blanca Playa, S.L.";"B03999888";"PG-7781299";"8300";2025-02-01;"ES12 0049 1500 0512 3456 7892";"Manuel Ortiz";"m.ortiz@reformasaltamira.com";"Avalista: D. Manuel Ortiz Gómez, DNI 23456789D."
+"OP-2024-0003";"Talleres Mecánicos Crespo, S.L.";"B54321098";"Ayuntamiento de Petrer";"P0310400F";"PG-7781302";"4120.75";2025-02-20;"ES79 2100 0813 6101 2345 6789";"Javier Crespo";"taller@crespo.es";"Pagaré endosado por Javier Crespo. Tel. 966 555 444."

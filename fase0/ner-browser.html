@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Fase 0 · IA en el navegador</title>
+<body style="font-family:system-ui;padding:16px"><h3>IA local en el navegador</h3><pre id="log">Cargando…</pre>
+<script type="module">
+const V = new URLSearchParams(location.search).get("v");
+const { pipeline, env } = await import(`https://cdn.jsdelivr.net/npm/@huggingface/transformers@${V}`);
+const log = (s) => (document.getElementById("log").textContent += "\n" + s);
+const text = await (await fetch("fixtures/psico-nota-sesion.txt")).text();
+const device = new URLSearchParams(location.search).get("device") || "wasm";
+let t = performance.now();
+const ner = await pipeline("token-classification", "Xenova/bert-base-multilingual-cased-ner-hrl", { dtype: "q8", device });
+log(`device=${device} · modelo listo en ${((performance.now() - t) / 1000).toFixed(1)} s`);
+for (let i = 0; i < 2; i++) {
+  t = performance.now(); const out = [];
+  for (const p of text.split(/\n+/).filter(Boolean)) out.push(...(await ner(p)));
+  log(`pasada ${i + 1}: ${((performance.now() - t) / 1000).toFixed(2)} s · ${out.length} tokens con entidad · PER: ${[...new Set(out.filter(o => o.entity.endsWith("PER")).map(o => o.word))].join(" ")}`);
+}
+window.__done = true;
+</script>

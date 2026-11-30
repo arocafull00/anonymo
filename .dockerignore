@@ -1,0 +1,6 @@
+node_modules
+dist
+fase0
+.git
+public/models
+*.log

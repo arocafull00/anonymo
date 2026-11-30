@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Fase 0 · vista previa</title>
+<style>body{margin:0;font-family:system-ui;background:#ddd}.row{display:flex;gap:12px;padding:12px}.col{flex:1;min-width:0}h2{font-size:14px;margin:4px 0}.docx-wrapper{padding:10px!important}.docx-wrapper>section.docx{width:auto!important;min-height:auto!important;padding:30px!important}</style>
+<div class="row"><div class="col"><h2>Original</h2><div id="a"></div></div><div class="col"><h2>Anonimizado</h2><div id="b"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js"></script>
+<script>
+const f = new URLSearchParams(location.search).get("f") || "legal-demanda";
+const show = async (url, el) => docx.renderAsync(await (await fetch(url)).blob(), document.getElementById(el), null, { renderComments: true, renderChanges: true, renderFootnotes: true, renderHeaders: true, renderFooters: true });
+show(`fixtures/${f}.docx`, "a"); show(`out/${f}.anon.docx`, "b");
+</script>
