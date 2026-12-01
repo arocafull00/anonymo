@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { LockKeyholeIcon } from 'lucide-react'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -10,6 +9,12 @@ import { SettingsView } from '@/components/settings/SettingsView'
 import { CONFIG } from '@/config'
 
 type Tab = 'anonimizar' | 'restaurar' | 'historial' | 'ajustes'
+
+const NAV: [Tab, string][] = [
+  ['restaurar', 'Restaurar'],
+  ['historial', 'Historial'],
+  ['ajustes', 'Ajustes'],
+]
 
 function Logo() {
   return (
@@ -30,19 +35,32 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="flex min-h-svh flex-col gap-0 bg-muted/40">
-        <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
-            <Logo />
-            <TabsList className="order-3 w-full sm:order-none sm:w-auto">
-              <TabsTrigger value="anonimizar">Anonimizar</TabsTrigger>
-              <TabsTrigger value="restaurar">Restaurar</TabsTrigger>
-              <TabsTrigger value="historial">Historial</TabsTrigger>
-              <TabsTrigger value="ajustes">Ajustes</TabsTrigger>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="flex min-h-svh flex-col gap-0 bg-muted/40 bg-[url(/backgrounds/waves-light.svg)] bg-cover bg-fixed bg-center bg-no-repeat">
+        <header className="sticky top-3 z-30 mx-auto mt-3 w-full max-w-5xl px-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-3xl border bg-background/80 p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_30px_-14px_rgb(0_0_0/0.22)] backdrop-blur-md sm:rounded-full sm:pl-5">
+            <div className="pl-2 sm:pl-0">
+              <Logo />
+            </div>
+            <TabsList variant="line" className="order-3 grid h-auto w-full grid-cols-3 gap-1 border-t pt-1.5 sm:order-none sm:flex sm:h-8 sm:w-auto sm:gap-2 sm:border-t-0 sm:pt-[3px]">
+              {NAV.map(([value, label]) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className="h-9 w-full flex-none rounded-full px-3.5 text-[0.9rem] font-medium text-foreground/80 after:hidden hover:bg-muted hover:text-foreground data-active:font-semibold data-active:text-primary sm:w-auto"
+                >
+                  {label}
+                </TabsTrigger>
+              ))}
             </TabsList>
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Ningún documento se envía a ningún servidor">
-              <LockKeyholeIcon className="size-3.5" /> Todo ocurre en tu navegador
-            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setTab('anonimizar')}
+                className="btn-cta h-9 rounded-full px-4 text-sm font-semibold"
+              >
+                Anonimizar
+              </button>
+            </div>
           </div>
         </header>
 

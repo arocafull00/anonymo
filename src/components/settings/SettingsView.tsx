@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { FileUpIcon, PlusIcon, RotateCcwIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, FileUpIcon, PlusIcon, RotateCcwIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Item, ItemActions, ItemContent, ItemGroup, ItemSeparator, ItemTitle } from '@/components/ui/item'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
@@ -27,6 +27,8 @@ const GROUP_LABELS: Record<CategoryGroup, string> = {
   salud: 'Salud',
   otros: 'Otros',
 }
+
+type Section = 'deteccion' | 'siempre' | 'nunca' | 'ia' | 'borrar'
 
 function NeverList() {
   const never = useSettings((s) => s.never)
@@ -51,6 +53,7 @@ export function SettingsView() {
   const [term, setTerm] = useState('')
   const [termCat, setTermCat] = useState<Category>('PERSONA')
   const [wipe, setWipe] = useState(false)
+  const [section, setSection] = useState<Section | null>(null)
   const listInput = useRef<HTMLInputElement>(null)
 
   const addTerms = (terms: { term: string; category: Category }[]) => {
@@ -76,19 +79,54 @@ export function SettingsView() {
     return acc
   }, {})
 
+  const sections: { id: Section; title: string; value?: string; destructive?: boolean }[] = [
+    { id: 'deteccion', title: 'Qué se detecta en cada perfil', value: `${PROFILE_LIST.length} perfiles` },
+    { id: 'siempre', title: 'Anonimizar siempre', value: `${s.always.length} términos` },
+    { id: 'nunca', title: 'No anonimizar nunca', value: `${s.never.length} términos` },
+    { id: 'ia', title: 'IA local', value: `${CONFIG.modelSizeMb} MB` },
+    { id: 'borrar', title: 'Borrar todos los datos', destructive: true },
+  ]
+  const current = sections.find((x) => x.id === section)
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
-        <p className="text-sm text-muted-foreground">Se guardan solo en este navegador.</p>
-      </div>
+      {!current ? (
+        <>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
+            <p className="text-sm text-muted-foreground">Se guardan solo en este navegador.</p>
+          </div>
+          <ItemGroup className="gap-0 overflow-hidden rounded-lg border">
+            {sections.map((x, i) => (
+              <div key={x.id}>
+                {i > 0 && <ItemSeparator className="my-0" />}
+                <Item asChild className="rounded-none text-left hover:bg-muted">
+                  <button type="button" onClick={() => setSection(x.id)}>
+                    <ItemContent>
+                      <ItemTitle className={x.destructive ? 'text-destructive' : undefined}>{x.title}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                      {x.value && <span className="text-sm text-muted-foreground">{x.value}</span>}
+                      <ChevronRightIcon className="size-4 text-muted-foreground" />
+                    </ItemActions>
+                  </button>
+                </Item>
+              </div>
+            ))}
+          </ItemGroup>
+        </>
+      ) : (
+        <>
+          <div className="space-y-2">
+            <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setSection(null)}>
+              <ChevronLeftIcon /> Ajustes
+            </Button>
+            <h1 className="text-2xl font-semibold tracking-tight">{current.title}</h1>
+          </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Qué se detecta en cada perfil</CardTitle>
-          <CardDescription>Activa o desactiva tipos de dato. Por ejemplo, las fechas normales están desactivadas porque suelen hacer falta para el análisis.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
+          {section === 'deteccion' && (
+            <div className="space-y-5">
+              <p className="text-sm text-muted-foreground">Activa o desactiva tipos de dato. Por ejemplo, las fechas normales están desactivadas porque suelen hacer falta para el análisis.</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ToggleGroup type="single" variant="outline" value={profile} onValueChange={(v) => v && setProfile(v as ProfileId)}>
               {PROFILE_LIST.map((p) => (
@@ -122,17 +160,14 @@ export function SettingsView() {
               <span className="block text-sm font-normal text-muted-foreground">Detecta nombres sueltos, organizaciones y lugares que las reglas no encuentran.</span>
             </Label>
           </div>
-        </CardContent>
-      </Card>
+            </div>
+          )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Anonimizar siempre</CardTitle>
-          <CardDescription>
+          {section === 'siempre' && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
             Nombres que quieres tapar en cualquier documento: tu lista de pacientes, clientes o deudores. Se detectan siempre, aunque las reglas no los vean.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
+          </p>
           <form
             className="flex flex-wrap gap-2"
             onSubmit={(e) => {
@@ -176,28 +211,22 @@ export function SettingsView() {
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
+            </div>
+          )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>No anonimizar nunca</CardTitle>
-          <CardDescription>Falsos positivos que prefieres dejar visibles: el nombre de tu propia clínica o despacho, términos técnicos…</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <NeverList />
-        </CardContent>
-      </Card>
+          {section === 'nunca' && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">Falsos positivos que prefieres dejar visibles: el nombre de tu propia clínica o despacho, términos técnicos…</p>
+              <NeverList />
+            </div>
+          )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>IA local</CardTitle>
-          <CardDescription>
+          {section === 'ia' && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
             Modelo <code className="text-xs">{CONFIG.modelId}</code> (unos {CONFIG.modelSizeMb} MB), servido desde {isLocalModelHost() ? 'este mismo servidor' : new URL(CONFIG.modelHost).hostname}.
             Se guarda en la caché del navegador tras la primera descarga.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </p>
           <Button
             variant="outline"
             onClick={async () => {
@@ -209,20 +238,19 @@ export function SettingsView() {
           >
             <Trash2Icon /> Borrar el modelo descargado
           </Button>
-        </CardContent>
-      </Card>
+            </div>
+          )}
 
-      <Card className="border-destructive/30">
-        <CardHeader>
-          <CardTitle>Borrar todos los datos</CardTitle>
-          <CardDescription>Elimina el historial, las listas y los ajustes guardados en este navegador.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="destructive" onClick={() => setWipe(true)}>
-            <Trash2Icon /> Borrar todo
-          </Button>
-        </CardContent>
-      </Card>
+          {section === 'borrar' && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">Elimina el historial, las listas y los ajustes guardados en este navegador.</p>
+              <Button variant="destructive" onClick={() => setWipe(true)}>
+                <Trash2Icon /> Borrar todo
+              </Button>
+            </div>
+          )}
+        </>
+      )}
 
       <Dialog open={wipe} onOpenChange={setWipe}>
         <DialogContent>

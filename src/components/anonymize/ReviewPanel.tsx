@@ -4,8 +4,8 @@ import { ArrowLeftIcon, CopyIcon, DownloadIcon, Loader2Icon, MousePointerClickIc
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ClaudeIcon, OpenAIIcon } from '@/components/ui/brand-icons'
 import { Progress } from '@/components/ui/progress'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DocumentView } from '@/components/DocumentView'
 import { CategorySelect } from '@/components/CategorySelect'
 import { EntityTable } from './EntityTable'
@@ -17,12 +17,18 @@ import { exportAnonymized } from '@/formats'
 import { copyText, saveBlob } from '@/lib/download'
 import { useAnonymize } from '@/store/anonymize'
 
-const KIND_LABEL = { docx: 'Word', xlsx: 'Excel', pdf: 'PDF', csv: 'CSV', text: 'Texto', markdown: 'Markdown' } as const
+const AI_TARGETS = {
+  chatgpt: { label: 'ChatGPT', url: 'https://chatgpt.com/?q=', Icon: OpenAIIcon },
+  claude: { label: 'Claude', url: 'https://claude.ai/new?q=', Icon: ClaudeIcon },
+} as const
+
+const MAX_URL_PROMPT = 8000
+
+const KIND_LABEL ={ docx: 'Word', xlsx: 'Excel', pdf: 'PDF', csv: 'CSV', text: 'Texto', markdown: 'Markdown' } as const
 
 export function ReviewPanel() {
   const st = useAnonymize()
   const doc = st.doc!
-  const [view, setView] = useState<'original' | 'replaced'>('original')
   const [focusId, setFocusId] = useState<string>()
   const [selection, setSelection] = useState<string | null>(null)
   const [selCat, setSelCat] = useState<Category>('PERSONA')
@@ -54,6 +60,16 @@ export function ReviewPanel() {
     } else toast.error('No se pudo copiar al portapapeles')
   }
 
+  const openIn = async (ai: keyof typeof AI_TARGETS) => {
+    const text = anonymizer(st.entities).replace(doc.text)
+    const copied = await copyText(text)
+    const q = encodeURIComponent(text)
+    const fits = q.length <= MAX_URL_PROMPT
+    window.open(fits ? AI_TARGETS[ai].url + q : AI_TARGETS[ai].url.split('?')[0], '_blank', 'noopener')
+    st.markSaved()
+    if (!fits && copied) toast.info('El texto es demasiado largo para pasarlo directamente', { description: `Está copiado: pégalo en ${AI_TARGETS[ai].label} con Ctrl+V.` })
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -72,6 +88,14 @@ export function ReviewPanel() {
           <Button variant="outline" onClick={copy} disabled={aiBusy}>
             <CopyIcon /> Copiar texto
           </Button>
+          {(Object.keys(AI_TARGETS) as (keyof typeof AI_TARGETS)[]).map((ai) => {
+            const { label, Icon } = AI_TARGETS[ai]
+            return (
+              <Button key={ai} variant="outline" onClick={() => openIn(ai)} disabled={aiBusy}>
+                <Icon /> Abrir en {label}
+              </Button>
+            )
+          })}
           <Button onClick={download} disabled={busy || aiBusy}>
             {busy ? <Loader2Icon className="animate-spin" /> : <DownloadIcon />}
             Descargar {doc.kind === 'pdf' ? '(.txt)' : 'anonimizado'}
@@ -98,15 +122,10 @@ export function ReviewPanel() {
           <AlertDescription>{st.aiError}. Se han aplicado solo los patrones y las reglas: revisa los nombres sueltos a mano.</AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <section className="flex min-h-[60vh] flex-col overflow-hidden rounded-xl border bg-card lg:h-[calc(100vh-14rem)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2 pl-3">
-            <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
-              <TabsList>
-                <TabsTrigger value="original">Original</TabsTrigger>
-                <TabsTrigger value="replaced">Anonimizado</TabsTrigger>
-              </TabsList>
-            </Tabs>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="flex min-h-[50vh] flex-col overflow-hidden rounded-xl border bg-card lg:h-[calc(100vh-14rem)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5">
+            <h3 className="text-sm font-semibold">Original</h3>
             <p className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
               <MousePointerClickIcon className="size-3.5" /> Selecciona texto para marcarlo como dato sensible
             </p>
@@ -139,14 +158,25 @@ export function ReviewPanel() {
               text={doc.text}
               hits={hits}
               entities={st.entities}
-              mode={view}
+              mode="original"
               onSelectEntity={setFocusId}
               onTextSelect={aiBusy ? undefined : setSelection}
             />
           </div>
         </section>
 
-        <aside className="flex max-h-[80vh] flex-col overflow-hidden rounded-xl border bg-card lg:h-[calc(100vh-14rem)] lg:max-h-none">
+        <section className="flex min-h-[50vh] flex-col overflow-hidden rounded-xl border bg-card lg:h-[calc(100vh-14rem)]">
+          <div className="border-b px-3 py-2.5">
+            <h3 className="text-sm font-semibold">Anonimizado</h3>
+          </div>
+          <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-8 sm:py-6">
+            <DocumentView text={doc.text} hits={hits} entities={st.entities} mode="replaced" onSelectEntity={setFocusId} />
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <aside className="flex max-h-[70vh] flex-col overflow-hidden rounded-xl border bg-card">
           <div className="border-b px-3 py-2.5">
             <h3 className="text-sm font-semibold">Tabla de correspondencias</h3>
             <p className="text-xs text-muted-foreground">Desactiva lo que no quieras ocultar y edita cómo se restaura cada dato.</p>
