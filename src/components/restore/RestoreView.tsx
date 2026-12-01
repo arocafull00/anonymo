@@ -47,7 +47,7 @@ export function RestoreView({ onGoHistory }: { onGoHistory: () => void }) {
           <CardContent className="space-y-4">
             {pasting ? (
               <div className="space-y-3">
-                <Textarea autoFocus value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Pega aquí la respuesta de la IA…" className="min-h-56 font-serif" />
+                <Textarea autoFocus value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Pega aquí la respuesta de la IA…" className="min-h-56" />
                 <div className="flex justify-end gap-2">
                   <Button variant="ghost" onClick={() => setPasting(false)}>
                     Cancelar
