@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, FileSpreadsheetIcon, FileTextIcon } from 'lucide-react'
+import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { AiConsentDialog } from '@/components/AiConsentDialog'
@@ -15,10 +15,11 @@ import legalUrl from '../../../ejemplos/legal-demanda.docx?url'
 import saludUrl from '../../../ejemplos/psico-nota-sesion.docx?url'
 import finanzasUrl from '../../../ejemplos/finanzas-operaciones.xlsx?url'
 
-const EXAMPLES: { label: string; url: string; file: string; profile: ProfileId }[] = [
-  { label: 'Demanda', url: legalUrl, file: 'legal-demanda.docx', profile: 'legal' },
-  { label: 'Nota clínica', url: saludUrl, file: 'psico-nota-sesion.docx', profile: 'salud' },
-  { label: 'Operaciones', url: finanzasUrl, file: 'finanzas-operaciones.xlsx', profile: 'finanzas' },
+/** Vídeos de Pexels (licencia libre), en versión de 640 px y servidos desde /public para no depender de terceros. */
+const EXAMPLES: { label: string; url: string; file: string; profile: ProfileId; video: string }[] = [
+  { label: 'Demanda', url: legalUrl, file: 'legal-demanda.docx', profile: 'legal', video: '/ejemplos/demanda.mp4' },
+  { label: 'Nota clínica', url: saludUrl, file: 'psico-nota-sesion.docx', profile: 'salud', video: '/ejemplos/nota-clinica.mp4' },
+  { label: 'Operaciones', url: finanzasUrl, file: 'finanzas-operaciones.xlsx', profile: 'finanzas', video: '/ejemplos/operaciones.mp4' },
 ]
 
 const isEditable = (t: EventTarget | null) =>
@@ -290,30 +291,35 @@ export function StartPanel() {
               <p className="flex items-center justify-center gap-1.5 font-semibold">
                 <ArrowDownIcon className="size-4" /> Prueba con un ejemplo
               </p>
-              <div className="flex justify-center gap-3 sm:gap-4">
-                {EXAMPLES.map((ex) => {
-                  const sheet = ex.file.endsWith('.xlsx')
-                  const Icon = sheet ? FileSpreadsheetIcon : FileTextIcon
-                  return (
-                    <button
-                      key={ex.file}
-                      type="button"
-                      disabled={loadingExample !== null}
-                      onClick={() => void openExample(ex)}
-                      className="group flex w-24 flex-col items-center gap-2 disabled:opacity-60 sm:w-28"
+              <div className="mx-auto grid max-w-3xl grid-cols-3 gap-3 sm:gap-5">
+                {EXAMPLES.map((ex) => (
+                  <button
+                    key={ex.file}
+                    type="button"
+                    disabled={loadingExample !== null}
+                    onClick={() => void openExample(ex)}
+                    className="group flex w-full flex-col items-center gap-2.5 disabled:opacity-60"
+                  >
+                    <span
+                      className={cn(
+                        'block aspect-[4/3] w-full overflow-hidden rounded-2xl border bg-card transition-[border-color,scale] duration-150 ease-out group-hover:border-primary/40 group-active:scale-[0.97]',
+                        loadingExample === ex.file && 'animate-pulse',
+                      )}
                     >
-                      <span
-                        className={cn(
-                          'flex aspect-square w-full items-center justify-center rounded-xl border bg-card transition-[border-color,scale] duration-150 ease-out group-hover:border-primary/40 group-active:scale-[0.97]',
-                          loadingExample === ex.file && 'animate-pulse',
-                        )}
-                      >
-                        <Icon strokeWidth={1.5} className={cn('size-10 sm:size-12', sheet ? 'text-emerald-600' : 'text-blue-600')} />
-                      </span>
-                      <span className="text-sm text-muted-foreground transition-colors group-hover:text-foreground">{ex.label}</span>
-                    </button>
-                  )
-                })}
+                      <video
+                        src={ex.video}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        aria-hidden
+                        className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                      />
+                    </span>
+                    <span className="text-sm font-medium text-muted-foreground transition-colors group-hover:text-foreground sm:text-base">{ex.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
