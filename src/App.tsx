@@ -7,6 +7,8 @@ import { RestoreView } from '@/components/restore/RestoreView'
 import { HistoryView } from '@/components/history/HistoryView'
 import { SettingsView } from '@/components/settings/SettingsView'
 import { CONFIG } from '@/config'
+import { CLINIC_THEME } from '@/lib/embed'
+import { cn } from '@/lib/utils'
 
 type Tab = 'anonimizar' | 'restaurar' | 'historial' | 'ajustes'
 
@@ -35,13 +37,22 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="flex min-h-svh flex-col gap-0 bg-muted/40 bg-[url(/backgrounds/waves-light.svg)] bg-cover bg-fixed bg-center bg-no-repeat">
-        <header className="sticky top-3 z-30 mx-auto mt-3 w-full max-w-5xl px-3 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-3xl border bg-background/80 p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_30px_-14px_rgb(0_0_0/0.22)] backdrop-blur-md sm:rounded-full sm:pl-5">
-            <div className="pl-2 sm:pl-0">
-              <Logo />
-            </div>
-            <TabsList variant="line" className="order-3 grid h-auto w-full grid-cols-3 gap-1 border-t pt-1.5 sm:order-none sm:flex sm:h-8 sm:w-auto sm:gap-2 sm:border-t-0 sm:pt-[3px]">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className={cn('flex min-h-svh flex-col gap-0', CLINIC_THEME ? 'bg-background' : 'bg-muted/40 bg-[url(/backgrounds/waves-light.svg)] bg-cover bg-fixed bg-center bg-no-repeat')}>
+        <header className={cn('sticky z-30 w-full', CLINIC_THEME ? 'top-0 border-b bg-background' : 'top-3 mx-auto mt-3 max-w-5xl px-3 sm:px-6')}>
+          <div
+            className={cn(
+              'flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5',
+              CLINIC_THEME
+                ? 'mx-auto max-w-7xl px-4 py-2 sm:px-6'
+                : 'rounded-3xl border bg-background/80 p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_30px_-14px_rgb(0_0_0/0.22)] backdrop-blur-md sm:rounded-full sm:pl-5',
+            )}
+          >
+            {!CLINIC_THEME && (
+              <div className="pl-2 sm:pl-0">
+                <Logo />
+              </div>
+            )}
+            <TabsList variant="line" className={cn(CLINIC_THEME ? 'sm:-ml-3.5' : 'order-3 border-t pt-1.5 sm:order-none sm:border-t-0', 'grid h-auto w-full grid-cols-3 gap-1 sm:flex sm:h-8 sm:w-auto sm:gap-2 sm:pt-[3px]')}>
               {NAV.map(([value, label]) => (
                 <TabsTrigger
                   key={value}
@@ -79,6 +90,7 @@ export default function App() {
           </TabsContent>
         </main>
 
+        {!CLINIC_THEME && (
         <footer className="border-t bg-background">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
             <p>
@@ -104,6 +116,7 @@ export default function App() {
             )}
           </div>
         </footer>
+        )}
       </Tabs>
       <Toaster position="bottom-right" />
     </TooltipProvider>
