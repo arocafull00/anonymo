@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ClaudeIcon, OpenAIIcon } from '@/components/ui/brand-icons'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Progress } from '@/components/ui/progress'
 import { DocumentView } from '@/components/DocumentView'
 import { CategorySelect } from '@/components/CategorySelect'
@@ -22,7 +23,9 @@ const AI_TARGETS = {
   claude: { label: 'Claude', url: 'https://claude.ai/new?q=', Icon: ClaudeIcon },
 } as const
 
-const MAX_URL_PROMPT = 8000
+const MAX_URL_PROMPT = 50000
+
+const PASTE_KEYS = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'Ctrl+V'
 
 const KIND_LABEL ={ docx: 'Word', xlsx: 'Excel', pdf: 'PDF', csv: 'CSV', text: 'Texto', markdown: 'Markdown' } as const
 
@@ -33,6 +36,7 @@ export function ReviewPanel() {
   const [selection, setSelection] = useState<string | null>(null)
   const [selCat, setSelCat] = useState<Category>('PERSONA')
   const [busy, setBusy] = useState(false)
+  const [pasteIn, setPasteIn] = useState<keyof typeof AI_TARGETS | null>(null)
 
   const hits = useMemo(() => anonymizer(st.entities).find(doc.text), [st.entities, doc.text])
   const active = st.entities.filter((e) => e.enabled)
@@ -64,14 +68,34 @@ export function ReviewPanel() {
     const text = anonymizer(st.entities).replace(doc.text)
     const copied = await copyText(text)
     const q = encodeURIComponent(text)
-    const fits = q.length <= MAX_URL_PROMPT
-    window.open(fits ? AI_TARGETS[ai].url + q : AI_TARGETS[ai].url.split('?')[0], '_blank', 'noopener')
+    if (q.length <= MAX_URL_PROMPT) {
+      window.open(AI_TARGETS[ai].url + q, '_blank', 'noopener')
+      st.markSaved()
+    } else if (copied) setPasteIn(ai)
+    else toast.error('El texto es demasiado largo y no se pudo copiar', { description: `Descarga el documento anonimizado y adjúntalo en ${AI_TARGETS[ai].label}.` })
+  }
+
+  const openToPaste = () => {
+    window.open(AI_TARGETS[pasteIn!].url.split('?')[0], '_blank', 'noopener')
     st.markSaved()
-    if (!fits && copied) toast.info('El texto es demasiado largo para pasarlo directamente', { description: `Está copiado: pégalo en ${AI_TARGETS[ai].label} con Ctrl+V.` })
+    setPasteIn(null)
   }
 
   return (
     <div className="space-y-4">
+      <Dialog open={pasteIn !== null} onOpenChange={(open) => !open && setPasteIn(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Texto copiado</DialogTitle>
+            <DialogDescription>
+              Es demasiado largo para enviarlo en el enlace. Al abrir {pasteIn && AI_TARGETS[pasteIn].label}, pégalo con {PASTE_KEYS}.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={openToPaste}>Abrir {pasteIn && AI_TARGETS[pasteIn].label}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Button variant="ghost" size="icon" onClick={st.reset} aria-label="Volver">
