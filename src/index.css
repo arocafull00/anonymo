@@ -5,6 +5,7 @@
 @import "@fontsource/poppins/400.css";
 @import "@fontsource/poppins/500.css";
 @import "@fontsource/poppins/600.css";
+@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -192,4 +193,13 @@
   --brand-accent: #ddd3ec;
   --foreground: #1d1d1b;
   --muted-foreground: #6b6a63;
+}
+
+[data-theme='circulantis'] {
+  --app-font: 'Inter Variable', sans-serif;
+  --primary: #2f5fdb;
+  --ring: #5a82ec;
+  --brand-accent: #edf2ff;
+  --foreground: #1d293b;
+  --muted-foreground: #687489;
 }
